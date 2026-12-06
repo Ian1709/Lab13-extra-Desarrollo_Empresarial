@@ -1,0 +1,14 @@
+diff --git a/shop/cart_team.py b/shop/cart_team.py
+index a80c96b..c7cc211 100644
+--- a/shop/cart_team.py
++++ b/shop/cart_team.py
+@@ -93,7 +93,8 @@ class Cart:
+ 
+     def subtotal(self):
+         """Sum of price * qty, rounded to cents (Decimal)."""
+-        return money(sum((line.total for line in self.lines()), Decimal("0")))
++        # PROPUESTA DEL AGENTE (paso 17): suma intermedia con float.
++        return money(Decimal(str(sum(float(line.unit_price) * line.qty for line in self.lines()))))
+ 
+     def discount(self):
+         """Percent coupon = subtotal * pct / 100 rounded half up; fixed coupon = the amount, but
