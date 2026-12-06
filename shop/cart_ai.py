@@ -28,18 +28,18 @@ class Cart:
         self._catalog = catalog
         self._qty = {}
         self._prices = {}
-        self._coupons = []
+        self._coupon = None
 
     def to_state(self):
         return {"qty": dict(self._qty), "prices": {k: str(v) for k, v in self._prices.items()},
-                "coupons": list(self._coupons)}
+                "coupon": self._coupon}
 
     @classmethod
     def from_state(cls, catalog, state):
         cart = cls(catalog)
         cart._qty = {sku: int(q) for sku, q in state.get("qty", {}).items() if sku in catalog}
         cart._prices = {k: Decimal(v) for k, v in state.get("prices", {}).items() if k in cart._qty}
-        cart._coupons = list(state.get("coupons", []))
+        cart._coupon = state.get("coupon")
         return cart
 
     def add(self, sku, qty=1, price=None):
@@ -61,7 +61,7 @@ class Cart:
             return
         _check_qty(qty)
         self._qty[sku] -= qty
-        if self._qty[sku] == 0:
+        if self._qty[sku] <= 0:
             del self._qty[sku]
             del self._prices[sku]
 
@@ -78,21 +78,19 @@ class Cart:
         code = (code or "").strip().upper()
         if code not in COUPONS:
             raise InvalidCoupon(f"Cupón desconocido: {code!r}")
-        self._coupons.append(code)
+        self._coupon = code
 
     def _subtotal(self):
         return sum(float(l.unit_price) * l.qty for l in self.lines())
 
     def _discount(self):
         subtotal = self._subtotal()
-        total_discount = 0.0
-        for code in self._coupons:
-            kind, amount = COUPONS[code]
-            if kind == "percent":
-                total_discount += subtotal * float(amount) / 100
-            else:
-                total_discount += min(float(amount), subtotal)
-        return total_discount
+        if self._coupon is None:
+            return 0.0
+        kind, amount = COUPONS[self._coupon]
+        if kind == "percent":
+            return subtotal * float(amount) / 100
+        return min(float(amount), subtotal)
 
     def subtotal(self):
         return _money(self._subtotal())
@@ -114,7 +112,7 @@ class Cart:
                  "line_total": f"{l.total:.2f}"}
                 for l in self.lines()
             ],
-            "coupon": self._coupons[-1] if self._coupons else None,
+            "coupon": self._coupon,
             "subtotal": f"{self.subtotal():.2f}",
             "discount": f"{self.discount():.2f}",
             "igv": f"{self.igv():.2f}",
@@ -129,7 +127,7 @@ class Cart:
             self._catalog[sku].stock -= qty
         self._qty = {}
         self._prices = {}
-        self._coupons = []
+        self._coupon = None
         return order
 
 
