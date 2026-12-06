@@ -1,0 +1,6 @@
+[05/Dec/2026 22:11:50] "GET /api/cart/ HTTP/1.1" 200 101
+[05/Dec/2026 22:11:50] "POST /api/cart/items/ HTTP/1.1" 201 211
+[05/Dec/2026 22:11:50] "POST /api/cart/coupon/ HTTP/1.1" 200 221
+[05/Dec/2026 22:11:50] "POST /api/cart/checkout/ HTTP/1.1" 201 221
+[05/Dec/2026 22:11:50] "GET /api/cart/ HTTP/1.1" 200 101
+[05/Dec/2026 22:11:50,702] - Broken pipe from ('127.0.0.1', 51199)
