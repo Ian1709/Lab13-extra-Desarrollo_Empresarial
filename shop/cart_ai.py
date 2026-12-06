@@ -42,7 +42,7 @@ class Cart:
         cart._coupon = state.get("coupon")
         return cart
 
-    def add(self, sku, qty=1, price=None):
+    def add(self, sku, qty=1):
         _check_qty(qty)
         product = self._catalog.get(sku)
         if product is None:
@@ -51,7 +51,7 @@ class Cart:
         if new_qty > product.stock:
             raise OutOfStock(f"{sku}: pides {new_qty} y quedan {product.stock}")
         self._qty[sku] = new_qty
-        self._prices[sku] = Decimal(str(price)) if price is not None else product.price
+        self._prices[sku] = product.price
 
     def remove(self, sku, qty=None):
         if sku not in self._qty:
@@ -123,6 +123,9 @@ class Cart:
     def checkout(self):
         if not self._qty:
             raise CartError("El carrito está vacío")
+        for sku, qty in self._qty.items():
+            if qty > self._catalog[sku].stock:
+                raise OutOfStock(f"{sku}: pides {qty} y quedan {self._catalog[sku].stock}")
         order = self.summary()
         for sku, qty in self._qty.items():
             self._catalog[sku].stock -= qty
@@ -135,4 +138,4 @@ class Cart:
 def add_from_payload(cart, payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("sku"), str):
         raise CartError("Falta el campo «sku»")
-    cart.add(payload["sku"], payload.get("qty", 1), payload.get("price"))
+    cart.add(payload["sku"], payload.get("qty", 1))
