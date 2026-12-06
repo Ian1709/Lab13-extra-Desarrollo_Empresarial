@@ -1,0 +1,18 @@
+.\.venv\Scripts\python.exe : Creating test database for alias 'default'...
+En línea: 1 Carácter: 60
++ ... E="ai"; $out = .\.venv\Scripts\python.exe manage.py test 2>&1 | Out-S ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Creating test d...as 'default'...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+...................................................................
+----------------------------------------------------------------------
+Ran 67 tests in 0.069s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 67 test(s).
+System check identified no issues (0 silenced).
+

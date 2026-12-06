@@ -3,19 +3,16 @@ from decimal import Decimal
 
 from shop.domain import (
     COUPONS,
+    IGV_RATE,
     CartError,
     InvalidCoupon,
     InvalidQuantity,
     Line,
     OutOfStock,
     UnknownProduct,
+    fmt,
+    money,
 )
-
-IGV = 0.18
-
-
-def _money(value):
-    return Decimal(str(round(value, 2)))
 
 
 def _check_qty(qty):
@@ -82,42 +79,42 @@ class Cart:
         self._coupon = code
 
     def _subtotal(self):
-        return sum(float(l.unit_price) * l.qty for l in self.lines())
+        return sum((l.unit_price * l.qty for l in self.lines()), Decimal("0"))
 
     def _discount(self):
         subtotal = self._subtotal()
         if self._coupon is None:
-            return 0.0
+            return Decimal("0")
         kind, amount = COUPONS[self._coupon]
         if kind == "percent":
-            return subtotal * float(amount) / 100
-        return min(float(amount), subtotal)
+            return subtotal * amount / Decimal("100")
+        return min(amount, subtotal)
 
     def subtotal(self):
-        return _money(self._subtotal())
+        return money(self._subtotal())
 
     def discount(self):
-        return _money(self._discount())
+        return money(self._discount())
 
     def igv(self):
-        return _money((self._subtotal() - self._discount()) * IGV)
+        return money((self.subtotal() - self.discount()) * IGV_RATE)
 
     def total(self):
-        base = self._subtotal() - self._discount()
-        return _money(base) + self.igv()
+        base = self.subtotal() - self.discount()
+        return money(base) + self.igv()
 
     def summary(self):
         return {
             "lines": [
-                {"sku": l.sku, "name": l.name, "unit_price": f"{l.unit_price:.2f}", "qty": l.qty,
-                 "line_total": f"{l.total:.2f}"}
+                {"sku": l.sku, "name": l.name, "unit_price": fmt(l.unit_price), "qty": l.qty,
+                 "line_total": fmt(l.total)}
                 for l in self.lines()
             ],
             "coupon": self._coupon,
-            "subtotal": f"{self.subtotal():.2f}",
-            "discount": f"{self.discount():.2f}",
-            "igv": f"{self.igv():.2f}",
-            "total": f"{self.total():.2f}",
+            "subtotal": fmt(self.subtotal()),
+            "discount": fmt(self.discount()),
+            "igv": fmt(self.igv()),
+            "total": fmt(self.total()),
         }
 
     def checkout(self):
