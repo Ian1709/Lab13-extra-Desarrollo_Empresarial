@@ -1,0 +1,17 @@
+Paso 13 - nota de trazabilidad del turno 4 (precio del cliente)
+================================================================
+
+El turno 4 se trabajo por separado en el arbol:
+  - antes: 7 pruebas fallaban (evidencias/paso13_ai_tras_3_existencias.txt)
+  - despues: 5 pruebas fallaban (evidencias/paso13_ai_tras_4_precio.txt)
+
+El cambio concreto fue:
+  - shop/cart_ai.py: add(self, sku, qty=1) sin parametro price
+  - shop/cart_ai.py: self._prices[sku] = product.price
+  - shop/cart_ai.py: add_from_payload ya no pasa payload.get("price")
+
+Por la forma en que se ejecutaron las herramientas, ese cambio quedo incluido en el
+commit e9cab60 ("existencias... fallos 13 -> 7") junto con el arreglo de existencias.
+La evidencia del conteo 7 -> 5 queda en paso13_ai_tras_4_precio.txt y el estado final
+del archivo en el commit 501340d. No se reescribio la historia para no perder el
+estado original ya publicado; esta nota deja la trazabilidad explicita.
